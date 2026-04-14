@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Override</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: #00ffcc;
+  font-family: monospace;
+  text-align: center;
+}
+
+/* screens */
+.screen {
+  display: none;
+  height: 100vh;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.active {
+  display: flex;
+}
+
+/* glitch */
+.glitch {
+  animation: flicker 0.2s infinite alternate;
+}
+
+@keyframes flicker {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+/* soft */
+.soft {
+  color: white;
+  font-family: -apple-system, sans-serif;
+}
+
+/* button */
+button {
+  margin-top: 20px;
+  padding: 12px 22px;
+  border-radius: 25px;
+  border: none;
+  background: #ff4d6d;
+  color: white;
+  font-size: 16px;
+}
+
+/* hearts explosion */
+.heart {
+  position: absolute;
+  font-size: 20px;
+  animation: explode 2s ease-out forwards;
+}
+
+@keyframes explode {
+  from { transform: translate(0,0); opacity: 1; }
+  to { transform: translate(var(--x), var(--y)); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SCREEN 1 -->
+<div class="screen active glitch" id="s1">
+  <h2 id="t1"></h2>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen glitch" id="s2">
+  <h2 id="t2"></h2>
+</div>
+
+<!-- SCREEN 3 -->
+<div class="screen glitch" id="s3">
+  <h2>“I’m not a good person”</h2>
+  <h2>“I mess things up”</h2>
+  <h2>“Maybe I’m the problem”</h2>
+  <button onclick="next(3)">Continue</button>
+</div>
+
+<!-- SCREEN 4 -->
+<div class="screen glitch" id="s4">
+  <h2>Analyzing…</h2>
+</div>
+
+<!-- SCREEN 5 -->
+<div class="screen glitch" id="s5">
+  <h2>❌ Statement rejected</h2>
+  <h2>❌ No valid proof found</h2>
+  <h2>❌ Conclusion: incorrect</h2>
+  <button onclick="next(5)">Continue</button>
+</div>
+
+<!-- SCREEN 6 -->
+<div class="screen soft" id="s6">
+  <h2>You care more than you show</h2>
+  <h2>You feel more than you say</h2>
+  <h2>You try… even when it’s hard</h2>
+  <h2>You matter… to me</h2>
+  <button onclick="next(6)">Continue ❤️</button>
+</div>
+
+<!-- SCREEN 7 -->
+<div class="screen soft" id="s7">
+  <h1>You are not a bad person.</h1>
+  <h2>You’re just…</h2>
+  <button onclick="final()">Continue</button>
+</div>
+
+<!-- SCREEN 8 FINAL -->
+<div class="screen soft" id="s8">
+  <h1 id="finalText"></h1>
+</div>
+
+<script>
+// typing function (safe)
+function type(el, text, speed, callback){
+  let i = 0;
+  el.innerHTML = "";
+
+  function t(){
+    if(i < text.length){
+      if(text[i] === "\n"){
+        el.innerHTML += "<br>";
+      } else {
+        el.innerHTML += text[i];
+      }
+      i++;
+      setTimeout(t, speed);
+    } else if(callback){
+      callback();
+    }
+  }
+  t();
+}
+
+// navigation
+function next(n){
+  document.getElementById("s"+n).classList.remove("active");
+  document.getElementById("s"+(n+1)).classList.add("active");
+}
+
+// intro flow
+type(document.getElementById("t1"), "Initializing Emotional System...", 40, ()=>{
+  setTimeout(()=>{
+    next(1);
+
+    type(
+      document.getElementById("t2"),
+      "Scanning subject...\nIdentified: myyyy babbyy ❤️",
+      30,
+      ()=>{
+        setTimeout(()=>next(2),1500);
+      }
+    );
+
+  },1000);
+});
+
+// allow tap to continue (mobile friendly)
+document.getElementById("s2").onclick = () => next(2);
+
+// FINAL
+function final(){
+  next(7);
+
+  let text = "I loveee youuu myyy babbyyy ❤️";
+  let el = document.getElementById("finalText");
+
+  type(el, text, 60, ()=>{
+    explodeHearts();
+  });
+}
+
+// hearts explosion
+function explodeHearts(){
+  for(let i=0;i<50;i++){
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+
+    let x=(Math.random()-0.5)*400+"px";
+    let y=(Math.random()-0.5)*400+"px";
+
+    h.style.setProperty("--x",x);
+    h.style.setProperty("--y",y);
+    h.style.left="50%";
+    h.style.top="50%";
+
+    document.body.appendChild(h);
+
+    setTimeout(()=>h.remove(),2000);
+  }
+}
+</script>
+
+</body>
+</html>
